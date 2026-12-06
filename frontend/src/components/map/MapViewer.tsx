@@ -67,10 +67,15 @@ function toBboxGeoJson(
   };
 }
 
-export default function MapViewer() {
+export default function MapViewer({
+  heightClassName = "h-[clamp(400px,54vh,560px)]",
+}: {
+  heightClassName?: string;
+}) {
   const mapContainerRef = useRef<HTMLDivElement | null>(null);
   const mapRef = useRef<maplibregl.Map | null>(null);
   const [mapLoaded, setMapLoaded] = useState(false);
+  const [layersOpen, setLayersOpen] = useState(false);
 
   const studyRegionId = useAlpineStore((s) => s.studyRegionId);
   const selectedSceneId = useAlpineStore((s) => s.selectedSceneId);
@@ -465,24 +470,26 @@ export default function MapViewer() {
   const paletteEntries = tileMeta ? Object.values(tileMeta.color_palette) : [];
 
   return (
-    <div className="relative w-full h-[400px] sm:h-[480px] lg:h-[540px] rounded-xl overflow-hidden border border-slate-700/50 bg-slate-950">
+    <div
+      className={`relative w-full ${heightClassName} rounded-xl overflow-hidden border border-[#ebe8e0]/15 bg-[#111210] shadow-md`}
+    >
       <div ref={mapContainerRef} className="w-full h-full" />
 
-      {/* Basemap Switcher */}
+      {/* Top-Left Compact Field-Instrument Basemap Switcher */}
       <div
         role="group"
         aria-label="Basemap provider"
-        className="absolute top-3 left-14 z-10 inline-flex rounded-lg bg-slate-950/85 backdrop-blur-md border border-slate-700/70 p-0.5 shadow-lg"
+        className="absolute top-3 left-14 z-10 inline-flex rounded-md bg-[#111210]/90 backdrop-blur-md border border-[#ebe8e0]/15 p-0.5 shadow-md"
       >
-        {(["satellite", "streets", "terrain"] as BasemapStyle[]).map((b) => (
+        {(["satellite", "terrain", "streets"] as BasemapStyle[]).map((b) => (
           <button
             key={b}
             type="button"
             onClick={() => setBasemap(b)}
-            className={`px-2.5 py-1 rounded-md text-xs font-medium transition-colors ${
+            className={`px-2.5 py-1 rounded text-[11px] font-medium transition-colors ${
               basemap === b
-                ? "bg-sky-500/25 text-sky-200 border border-sky-400/40"
-                : "text-slate-300 hover:text-white"
+                ? "bg-[#f2efe9] text-[#111210]"
+                : "text-[#a8a69e] hover:text-[#f2efe9]"
             }`}
           >
             {BASEMAP_SOURCES[b].label}
@@ -490,156 +497,163 @@ export default function MapViewer() {
         ))}
       </div>
 
-      {/* Explicit Model Overlay Unavailable Notice */}
-      {tileMeta && !classifiedAvailable && (
-        <div
-          role="status"
-          className="absolute bottom-14 left-3 right-3 sm:right-auto sm:max-w-md z-10 flex items-start gap-2 rounded-lg bg-slate-950/90 border border-amber-500/40 backdrop-blur-md px-3 py-2 text-xs text-amber-200 shadow-lg"
+      {/* Top-Right Compact Layers Tool */}
+      <div className="absolute top-3 right-3 z-10 flex flex-col items-end gap-2">
+        <button
+          type="button"
+          onClick={() => setLayersOpen((o) => !o)}
+          aria-expanded={layersOpen}
+          className={`inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-[11px] font-medium backdrop-blur-md border transition-colors shadow-md ${
+            layersOpen
+              ? "bg-[#f2efe9] text-[#111210] border-[#f2efe9]"
+              : "bg-[#111210]/90 text-[#f2efe9] border-[#ebe8e0]/15 hover:bg-[#181a17]"
+          }`}
         >
-          <AlertTriangle className="w-4 h-4 text-amber-400 shrink-0 mt-0.5" />
-          <div>
-            <p className="font-medium text-amber-100">
-              Model Classification & Uncertainty Overlays Unavailable
-            </p>
-            <p className="text-[11px] text-slate-300">
-              PlanetScope RGB imagery is streamed from the Phase 1 registry;
-              pre-rendered model classification tiles are not generated for{" "}
-              <span className="font-mono text-amber-200">{studyRegionId}</span>.
-            </p>
-          </div>
-        </div>
-      )}
+          <Layers className="w-3.5 h-3.5" />
+          Layers
+        </button>
 
-      {/* Layer Controls */}
-      <div className="absolute top-3 right-3 z-10 w-64 rounded-xl bg-slate-950/85 backdrop-blur-md border border-slate-700/70 p-3 shadow-xl space-y-2.5">
-        <div className="flex items-center justify-between text-xs text-slate-200">
-          <span className="flex items-center gap-1.5 font-semibold">
-            <Layers className="w-3.5 h-3.5 text-sky-400" />
-            Map Layers
-          </span>
-          <span className="font-mono text-[11px] text-slate-400">
-            {classifiedAvailable ? `${Math.round(tileOpacity * 100)}%` : "N/A"}
-          </span>
-        </div>
-
-        <label className="block">
-          <span className="sr-only">Model overlay opacity</span>
-          <input
-            type="range"
-            min={0}
-            max={100}
-            disabled={!classifiedAvailable}
-            value={Math.round(tileOpacity * 100)}
-            onChange={(e) => setTileOpacity(Number(e.target.value) / 100)}
-            className="w-full accent-sky-400 cursor-pointer h-1.5 bg-slate-800 rounded-lg disabled:opacity-40 disabled:cursor-not-allowed"
-          />
-        </label>
-
-        <div className="space-y-1.5">
-          <button
-            type="button"
-            disabled={!planetScopeAvailable}
-            onClick={togglePlanetScope}
-            className="w-full text-xs px-2.5 py-1.5 rounded-lg border border-slate-700/70 bg-slate-900/80 text-slate-200 flex items-center justify-between disabled:opacity-45 disabled:cursor-not-allowed"
-          >
-            <span>PlanetScope RGB</span>
-            <span className="font-mono text-[10px]">
-              {!planetScopeAvailable ? "UNAVAILABLE" : showPlanetScope ? "ON" : "OFF"}
-            </span>
-          </button>
-
-          <button
-            type="button"
-            disabled={!udm2Available}
-            title="Quality-Mask Indicator (UDM2), not human-verified ground truth"
-            onClick={toggleUdm2}
-            className="w-full text-xs px-2.5 py-1.5 rounded-lg border border-slate-700/70 bg-slate-900/80 text-slate-200 flex items-center justify-between disabled:opacity-45 disabled:cursor-not-allowed"
-          >
-            <span>UDM2 Quality Mask</span>
-            <span className="font-mono text-[10px]">
-              {!udm2Available ? "NO MASK" : showUdm2 ? "ON" : "OFF"}
-            </span>
-          </button>
-
-          <button
-            type="button"
-            disabled={!classifiedAvailable}
-            onClick={toggleClassified}
-            className="w-full text-xs px-2.5 py-1.5 rounded-lg border border-slate-700/70 bg-slate-900/80 text-slate-200 flex items-center justify-between disabled:opacity-45 disabled:cursor-not-allowed"
-          >
-            <span>Classified Terrain</span>
-            <span className="font-mono text-[10px]">
-              {!classifiedAvailable ? "UNAVAILABLE" : showClassified ? "ON" : "OFF"}
-            </span>
-          </button>
-
-          <button
-            type="button"
-            disabled={!uncertaintyAvailable}
-            onClick={toggleUncertainty}
-            className="w-full text-xs px-2.5 py-1.5 rounded-lg border border-slate-700/70 bg-slate-900/80 text-slate-200 flex items-center justify-between disabled:opacity-45 disabled:cursor-not-allowed"
-          >
-            <span>Entropy Uncertainty</span>
-            <span className="font-mono text-[10px]">
-              {!uncertaintyAvailable ? "UNAVAILABLE" : showUncertainty ? "ON" : "OFF"}
-            </span>
-          </button>
-
-          <button
-            type="button"
-            disabled={!classifiedAvailable}
-            onClick={toggleVectors}
-            className="w-full text-xs px-2.5 py-1.5 rounded-lg border border-slate-700/70 bg-slate-900/80 text-slate-200 flex items-center justify-between disabled:opacity-45 disabled:cursor-not-allowed"
-          >
-            <span>Snow Contours</span>
-            <span className="font-mono text-[10px]">
-              {!classifiedAvailable ? "UNAVAILABLE" : showVectors ? "ON" : "OFF"}
-            </span>
-          </button>
-        </div>
-
-        {paletteEntries.length > 0 && (
-          <div className="pt-2 border-t border-slate-800 grid grid-cols-2 gap-1">
-            {paletteEntries.map((entry) => (
-              <div
-                key={entry.label}
-                className="flex items-center gap-1.5 text-[10px] text-slate-300"
-              >
-                <span
-                  className="w-2.5 h-2.5 rounded-sm shrink-0 border border-white/20"
-                  style={{ backgroundColor: entry.hex }}
-                />
-                <span className="truncate capitalize">
-                  {entry.label
-                    .replace("light_haze", "light haze")
-                    .replace("heavy_haze", "heavy haze")
-                    .replace(/_/g, "/")}
+        {layersOpen && (
+          <div className="w-64 rounded-xl bg-[#181a17]/95 backdrop-blur-md border border-[#ebe8e0]/15 p-3.5 shadow-2xl space-y-3 animate-alpine-in">
+            <div className="flex items-center justify-between text-[11px] text-[#f2efe9]">
+              <span className="font-semibold uppercase tracking-wider text-[10px] text-[#a8a69e]">
+                Analysis Overlays
+              </span>
+              {classifiedAvailable && (
+                <span className="font-mono text-[#a8a69e]">
+                  {Math.round(tileOpacity * 100)}%
                 </span>
+              )}
+            </div>
+
+            {classifiedAvailable && (
+              <label className="block">
+                <span className="sr-only">Model overlay opacity</span>
+                <input
+                  type="range"
+                  min={0}
+                  max={100}
+                  value={Math.round(tileOpacity * 100)}
+                  onChange={(e) => setTileOpacity(Number(e.target.value) / 100)}
+                  className="w-full accent-[#4ca379] cursor-pointer h-1.5 bg-[#ebe8e0]/15 rounded"
+                />
+              </label>
+            )}
+
+            <div className="space-y-1">
+              {[
+                {
+                  label: "PlanetScope RGB",
+                  available: planetScopeAvailable,
+                  active: showPlanetScope,
+                  onClick: togglePlanetScope,
+                  disabledReason: "No PlanetScope RGB imagery available for this scene",
+                },
+                {
+                  label: "Terrain Classification",
+                  available: classifiedAvailable,
+                  active: showClassified,
+                  onClick: toggleClassified,
+                  disabledReason: `Run Terrain Analysis for ${studyRegionId} to generate classification tiles`,
+                },
+                {
+                  label: "Entropy Uncertainty",
+                  available: uncertaintyAvailable,
+                  active: showUncertainty,
+                  onClick: toggleUncertainty,
+                  disabledReason: "Run Terrain Analysis to compute pixel-level uncertainty",
+                },
+                {
+                  label: "Quality Mask (UDM2)",
+                  available: udm2Available,
+                  active: showUdm2,
+                  onClick: toggleUdm2,
+                  disabledReason: "No UDM2 quality mask attached to this scene",
+                },
+                {
+                  label: "Snow Contours",
+                  available: classifiedAvailable,
+                  active: showVectors,
+                  onClick: toggleVectors,
+                  disabledReason: "Run Terrain Analysis to extract snow contour vectors",
+                },
+              ].map((layer) => (
+                <button
+                  key={layer.label}
+                  type="button"
+                  disabled={!layer.available}
+                  title={layer.available ? layer.label : layer.disabledReason}
+                  onClick={layer.onClick}
+                  className={`w-full text-xs px-2.5 py-1.5 rounded-md border flex items-center justify-between transition-colors ${
+                    !layer.available
+                      ? "border-transparent bg-transparent text-[#787770] cursor-not-allowed"
+                      : layer.active
+                      ? "border-[#4ca379]/40 bg-[#4ca379]/15 text-[#f2efe9]"
+                      : "border-[#ebe8e0]/10 bg-[#111210]/60 text-[#a8a69e] hover:text-[#f2efe9]"
+                  }`}
+                >
+                  <span>{layer.label}</span>
+                  <span className="font-mono text-[10px]">
+                    {!layer.available ? "—" : layer.active ? "ON" : "OFF"}
+                  </span>
+                </button>
+              ))}
+            </div>
+
+            {tileMeta && !classifiedAvailable && (
+              <p className="text-[11px] text-[#787770] leading-relaxed pt-2 border-t border-[#ebe8e0]/10">
+                Run <span className="text-[#f2efe9]">Analyze Terrain</span> below to
+                generate classification, uncertainty, and snow contour overlays.
+              </p>
+            )}
+
+            {paletteEntries.length > 0 && (
+              <div className="pt-2 border-t border-[#ebe8e0]/10 grid grid-cols-2 gap-1.5">
+                {paletteEntries.map((entry) => (
+                  <div
+                    key={entry.label}
+                    className="flex items-center gap-1.5 text-[10px] text-[#a8a69e]"
+                  >
+                    <span
+                      className="w-2.5 h-2.5 rounded-sm shrink-0 border border-white/20"
+                      style={{ backgroundColor: entry.hex }}
+                    />
+                    <span className="truncate capitalize">
+                      {entry.label
+                        .replace("light_haze", "light haze")
+                        .replace("heavy_haze", "heavy haze")
+                        .replace(/_/g, "/")}
+                    </span>
+                  </div>
+                ))}
               </div>
-            ))}
+            )}
           </div>
         )}
       </div>
 
-      {/* Scene & PlanetScope Provenance Badge */}
-      <div className="absolute bottom-3 left-3 right-3 sm:right-auto z-10 flex flex-wrap items-center gap-2 rounded-lg bg-slate-950/85 backdrop-blur-md border border-slate-700/70 px-2.5 py-1.5 text-[11px] text-slate-300">
-        <MapPin className="w-3.5 h-3.5 text-sky-400" />
-        <span className="font-semibold text-slate-100">
+      {/* Bottom-Left Cartographic Metadata Strip */}
+      <div className="absolute bottom-3 left-3 right-3 sm:right-auto z-10 flex flex-wrap items-center gap-2.5 rounded-md bg-[#111210]/90 backdrop-blur-md border border-[#ebe8e0]/15 px-3 py-1.5 text-[11px] text-[#a8a69e] shadow-md">
+        <MapPin className="w-3 h-3 text-[#4ca379] shrink-0" />
+        <span className="font-semibold uppercase tracking-wider text-[#f2efe9]">
           {activeRegion?.name || studyRegionId}
         </span>
-        {psMeta && (
-          <span className="font-mono text-sky-300">
-            {psMeta.scene_id} · {psMeta.acquisition_date} · {psMeta.bands}b ·{" "}
-            {psMeta.resolution_m}m
+        <span className="font-mono text-[#f2efe9]">
+          {centerCoords[1].toFixed(4)}°N {centerCoords[0].toFixed(4)}°E
+        </span>
+        {activeRegion && (
+          <span className="hidden sm:inline font-mono border-l border-[#ebe8e0]/15 pl-2.5">
+            {activeRegion.elevation_m} M
           </span>
         )}
-        <span className="font-mono text-slate-400">
-          {centerCoords[1].toFixed(4)}°N, {centerCoords[0].toFixed(4)}°E
-        </span>
+        {psMeta && (
+          <span className="hidden md:inline font-mono text-[#6ba3be] border-l border-[#ebe8e0]/15 pl-2.5">
+            {psMeta.acquisition_date}
+          </span>
+        )}
         {activeAoiBounds && (
-          <span className="font-mono text-amber-300 border-l border-slate-700 pl-2">
-            Analyzed AOI: {activeAoiBounds[1].toFixed(3)}°–{activeAoiBounds[3].toFixed(3)}°N,{" "}
-            {activeAoiBounds[0].toFixed(3)}°–{activeAoiBounds[2].toFixed(3)}°E
+          <span className="hidden lg:inline font-mono text-[#d49b42] border-l border-[#ebe8e0]/15 pl-2.5">
+            AOI {activeAoiBounds[1].toFixed(2)}°–{activeAoiBounds[3].toFixed(2)}°N
           </span>
         )}
       </div>

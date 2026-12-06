@@ -19,20 +19,22 @@ export function GlassCard({
 }: GlassCardProps) {
   return (
     <section
-      className={`bg-slate-900/75 backdrop-blur-md border border-slate-700/40 rounded-xl p-4 shadow-lg transition-colors duration-200 ${className}`}
+      className={`glass-panel rounded-xl p-5 transition-colors duration-200 ${className}`}
     >
       {(title || action) && (
-        <header className="flex items-start justify-between gap-3 mb-3 pb-2.5 border-b border-slate-700/40">
+        <header className="flex items-start justify-between gap-3 mb-4 pb-3 border-b border-[#ebe8e0]/10">
           <div className="flex items-center gap-2.5 min-w-0">
-            {icon && <span className="text-sky-400 shrink-0">{icon}</span>}
+            {icon && (
+              <span className="text-[#4ca379] shrink-0">{icon}</span>
+            )}
             <div className="min-w-0">
               {title && (
-                <h2 className="text-sm font-semibold tracking-tight text-slate-100 truncate">
+                <h2 className="text-sm font-semibold tracking-tight text-[#f2efe9] truncate">
                   {title}
                 </h2>
               )}
               {subtitle && (
-                <p className="text-xs text-slate-400 truncate mt-0.5">
+                <p className="text-xs text-[#a8a69e] truncate mt-0.5">
                   {subtitle}
                 </p>
               )}

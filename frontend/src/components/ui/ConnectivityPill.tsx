@@ -8,9 +8,9 @@ export function ConnectivityPill() {
 
   if (isLoading) {
     return (
-      <span className="inline-flex items-center gap-2 rounded-full bg-slate-800/80 border border-slate-700 px-3 py-1 text-xs font-medium text-slate-400">
-        <span className="w-2 h-2 rounded-full bg-slate-400" />
-        Checking API
+      <span className="inline-flex items-center gap-1.5 text-[11px] font-medium text-[#787770]">
+        <span className="w-1.5 h-1.5 rounded-full bg-[#787770]" />
+        Checking
       </span>
     );
   }
@@ -18,22 +18,22 @@ export function ConnectivityPill() {
   if (isError || !data || data.status !== "HEALTHY") {
     return (
       <span
-        title="FastAPI backend unreachable"
-        className="inline-flex items-center gap-2 rounded-full bg-amber-950/60 border border-amber-500/40 px-3 py-1 text-xs font-medium text-amber-300"
+        title="Backend service unreachable"
+        className="inline-flex items-center gap-1.5 text-[11px] font-medium text-[#d49b42]"
       >
-        <span className="w-2 h-2 rounded-full bg-amber-400" />
-        API Offline
+        <span className="w-1.5 h-1.5 rounded-full bg-[#d49b42]" />
+        Offline
       </span>
     );
   }
 
   return (
     <span
-      title={`API v${data.version} · Healthy`}
-      className="inline-flex items-center gap-2 rounded-full bg-emerald-950/50 border border-emerald-500/35 px-3 py-1 text-xs font-medium text-emerald-300"
+      title={`System v${data.version} · Healthy`}
+      className="inline-flex items-center gap-1.5 text-[11px] font-medium text-[#a8a69e]"
     >
-      <span className="w-2 h-2 rounded-full bg-emerald-400" />
-      API Online
+      <span className="w-1.5 h-1.5 rounded-full bg-[#4ca379]" />
+      Online
     </span>
   );
 }

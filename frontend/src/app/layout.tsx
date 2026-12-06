@@ -5,7 +5,7 @@ import { Providers } from "./providers";
 
 const inter = Inter({
   subsets: ["latin"],
-  weight: ["400", "500", "600", "700"],
+  weight: ["400", "500", "600", "700", "800"],
   variable: "--font-inter",
 });
 
@@ -21,8 +21,8 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" className={inter.variable}>
-      <body className="font-sans bg-alpine-bg text-slate-200 antialiased">
+    <html lang="en" className={`${inter.variable} dark`}>
+      <body className="font-sans bg-[#111210] text-[#f2efe9] antialiased overflow-x-hidden">
         <Providers>{children}</Providers>
       </body>
     </html>

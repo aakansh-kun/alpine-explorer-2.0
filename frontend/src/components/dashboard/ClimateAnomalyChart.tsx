@@ -98,45 +98,45 @@ export function ClimateAnomalyChart({
             <ComposedChart data={chartData}>
               <XAxis
                 dataKey="label"
-                tick={{ fill: "#94a3b8", fontSize: 10 }}
-                stroke="rgba(255,255,255,0.1)"
+                tick={{ fill: "#a8a69e", fontSize: 10 }}
+                stroke="rgba(235,232,224,0.1)"
               />
               <YAxis
                 yAxisId="temp"
-                tick={{ fill: "#06b6d4", fontSize: 10 }}
-                stroke="rgba(255,255,255,0.1)"
+                tick={{ fill: "#6ba3be", fontSize: 10 }}
+                stroke="rgba(235,232,224,0.1)"
                 unit="°C"
               />
               <YAxis
                 yAxisId="precip"
                 orientation="right"
-                tick={{ fill: "#60a5fa", fontSize: 10 }}
-                stroke="rgba(255,255,255,0.1)"
+                tick={{ fill: "#a8a69e", fontSize: 10 }}
+                stroke="rgba(235,232,224,0.1)"
                 unit="mm"
               />
               <Tooltip
                 contentStyle={{
-                  backgroundColor: "#0f172a",
-                  borderColor: "rgba(255,255,255,0.15)",
+                  backgroundColor: "#181a17",
+                  borderColor: "rgba(235,232,224,0.15)",
                   borderRadius: "8px",
                   fontSize: "11px",
-                  color: "#e2e8f0",
+                  color: "#f2efe9",
                 }}
               />
               <Bar
                 yAxisId="precip"
                 dataKey="precip_mean_mm"
                 name="Mean Precip (mm)"
-                fill="#3b82f6"
-                fillOpacity={0.35}
-                radius={[3, 3, 0, 0]}
+                fill="#787770"
+                fillOpacity={0.38}
+                radius={[2, 2, 0, 0]}
               />
               <Area
                 yAxisId="temp"
                 type="monotone"
                 dataKey="temp_band"
                 name="Temp μ ± 1σ (°C)"
-                fill="rgba(6, 182, 212, 0.16)"
+                fill="rgba(107, 163, 190, 0.14)"
                 stroke="none"
               />
               <Line
@@ -144,14 +144,14 @@ export function ClimateAnomalyChart({
                 type="monotone"
                 dataKey="temp_mean_c"
                 name="Mean Temp (°C)"
-                stroke="#06b6d4"
+                stroke="#6ba3be"
                 strokeWidth={2}
-                dot={{ r: 2.5, fill: "#06b6d4" }}
+                dot={{ r: 2, fill: "#6ba3be" }}
               />
               <ReferenceLine
                 yAxisId="temp"
                 x={activeLabel}
-                stroke="#e9c46a"
+                stroke="#d49b42"
                 strokeDasharray="4 4"
                 strokeWidth={1.5}
               />

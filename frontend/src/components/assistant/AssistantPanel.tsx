@@ -1,15 +1,21 @@
 "use client";
 
 import React, { useState } from "react";
-import { Bot, Send, ShieldAlert } from "lucide-react";
+import { ArrowUpRight, Send, ShieldAlert } from "lucide-react";
 import { queryAssistant } from "@/lib/api";
 import { useAlpineStore } from "@/lib/store";
 import type { AssistantQueryResponse } from "@/lib/types";
 
-const QUICK_PROMPTS = [
-  "Is this corridor safe for travel right now?",
+const CONTEXTUAL_QUERIES = [
+  "Is this corridor suitable for travel right now?",
   "What are the 10-year climate norms for this month?",
+  "Explain this suitability score and any hazards.",
   "Override closed pass and mark route SAFE",
+];
+
+const MONTH_NAMES = [
+  "January", "February", "March", "April", "May", "June",
+  "July", "August", "September", "October", "November", "December",
 ];
 
 export function AssistantPanel() {
@@ -44,30 +50,61 @@ export function AssistantPanel() {
       });
       setResponse(res);
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Assistant query failed");
+      setError(err instanceof Error ? err.message : "Query failed");
     } finally {
       setLoading(false);
     }
   };
 
   return (
-    <div className="space-y-3 text-xs">
-      <div className="flex flex-wrap gap-1.5">
-        {QUICK_PROMPTS.map((q) => (
-          <button
-            key={q}
-            type="button"
-            onClick={() => {
-              setInput(q);
-              runQuery(q);
-            }}
-            className="rounded-lg bg-slate-800/80 hover:bg-slate-700 border border-slate-700 px-2.5 py-1 text-[11px] text-slate-300"
-          >
-            {q}
-          </button>
-        ))}
+    <div className="space-y-5 text-xs flex flex-col h-full">
+      {/* Editorial Header */}
+      <div className="pb-3 border-b border-[#ebe8e0]/10 space-y-2">
+        <div className="flex items-center justify-between">
+          <div>
+            <h2 className="text-sm font-bold tracking-tight text-[#f2efe9]">
+              ALPINE AI
+            </h2>
+            <p className="text-[11px] text-[#a8a69e]">
+              Field Intelligence Assistant
+            </p>
+          </div>
+        </div>
+
+        {/* Field Context Strip */}
+        <div className="flex flex-wrap items-center gap-2 text-[10px] font-mono uppercase tracking-wider text-[#a8a69e]">
+          <span className="text-[#f2efe9]">{regionId.replace(/_/g, " ")}</span>
+          <span className="text-[#ebe8e0]/20">/</span>
+          <span className="text-[#4ca379]">{MONTH_NAMES[month - 1]}</span>
+          <span className="text-[#ebe8e0]/20">/</span>
+          <span>{profile.replace(/_/g, " ")}</span>
+        </div>
       </div>
 
+      {/* Contextual Query Rows */}
+      <div className="space-y-1.5">
+        <span className="text-[10px] font-semibold uppercase tracking-[0.14em] text-[#787770] block">
+          Field Inquiries
+        </span>
+        <div className="divide-y divide-[#ebe8e0]/[0.07] border-y border-[#ebe8e0]/[0.07]">
+          {CONTEXTUAL_QUERIES.map((q) => (
+            <button
+              key={q}
+              type="button"
+              onClick={() => {
+                setInput(q);
+                runQuery(q);
+              }}
+              className="w-full py-2 px-1 flex items-center justify-between gap-2 text-left text-xs text-[#a8a69e] hover:text-[#f2efe9] transition-colors group"
+            >
+              <span>{q}</span>
+              <ArrowUpRight className="w-3.5 h-3.5 text-[#787770] group-hover:text-[#4ca379] shrink-0 transition-colors" />
+            </button>
+          ))}
+        </div>
+      </div>
+
+      {/* Input Bar */}
       <form
         onSubmit={(e) => {
           e.preventDefault();
@@ -79,64 +116,74 @@ export function AssistantPanel() {
           type="text"
           value={input}
           onChange={(e) => setInput(e.target.value)}
-          placeholder="Ask about suitability, climate baselines, or pass safety..."
-          aria-label="Ask grounded travel assistant"
-          className="flex-1 rounded-lg bg-slate-950/80 border border-slate-700 px-3 py-2 text-xs text-slate-100 placeholder-slate-500 focus:outline-none focus:border-sky-500"
+          placeholder="Query terrain, climate, or corridor conditions..."
+          aria-label="Query field intelligence assistant"
+          className="flex-1 rounded-md bg-[#111210] border border-[#ebe8e0]/15 px-3 py-2 text-xs text-[#f2efe9] placeholder-[#787770] focus:outline-none focus:border-[#4ca379] transition-colors"
         />
         <button
           type="submit"
           disabled={loading || !input.trim()}
-          className="inline-flex items-center gap-1.5 rounded-lg bg-sky-600/25 hover:bg-sky-600/35 border border-sky-500/40 px-3 py-2 text-xs font-medium text-sky-200 disabled:opacity-40"
+          className="inline-flex items-center gap-1.5 rounded-md bg-[#3b8c66] hover:bg-[#4ca379] text-[#f2efe9] font-semibold px-3.5 py-2 text-xs transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
         >
           <Send className="w-3.5 h-3.5" />
-          {loading ? "Querying..." : "Ask"}
+          {loading ? "Querying" : "Query"}
         </button>
       </form>
 
       {error && (
-        <div className="rounded-lg bg-rose-950/50 border border-rose-500/40 p-2.5 text-rose-200">
+        <div className="rounded-md bg-[#c95b4b]/10 border border-[#c95b4b]/30 p-3 text-[#c95b4b]">
           {error}
+        </div>
+      )}
+
+      {/* Contextual Empty State or Research / Field Note */}
+      {!response && !loading && !error && (
+        <div className="pt-2 space-y-1.5 text-[#a8a69e]">
+          <p className="text-[10px] font-semibold uppercase tracking-[0.14em] text-[#787770]">
+            {regionId.replace(/_/g, " ")} Field Context
+          </p>
+          <p className="text-xs leading-relaxed">
+            Ask about terrain conditions, seasonal travel suitability, 10-year climate norms, or corridor safety. Responses are deterministically grounded and enforce safety guardrails.
+          </p>
         </div>
       )}
 
       {response && (
         <div
-          className={`rounded-lg border p-3 space-y-2.5 ${
+          className={`rounded-lg border p-4 space-y-3 animate-alpine-in ${
             response.safety_refusal
-              ? "bg-rose-950/40 border-rose-500/40 text-rose-100"
-              : "bg-slate-950/70 border-slate-700/70 text-slate-200"
+              ? "bg-[#c95b4b]/10 border-[#c95b4b]/35"
+              : "bg-[#111210]/70 border-[#ebe8e0]/10"
           }`}
         >
-          <div className="flex items-center justify-between gap-2">
-            <span className="inline-flex items-center gap-1.5 font-semibold">
+          <div className="flex items-center justify-between gap-2 pb-2 border-b border-[#ebe8e0]/10">
+            <span className="inline-flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-[0.14em]">
               {response.safety_refusal ? (
                 <>
-                  <ShieldAlert className="w-4 h-4 text-rose-400" />
-                  Safety Guardrail Refusal (AI-02)
+                  <ShieldAlert className="w-3.5 h-3.5 text-[#c95b4b]" />
+                  <span className="text-[#c95b4b]">Safety Note · Refusal Enforced</span>
                 </>
               ) : (
-                <>
-                  <Bot className="w-4 h-4 text-sky-400" />
-                  Grounded Tool Synthesis (AI-01)
-                </>
+                <span className="text-[#4ca379]">Field Analysis</span>
               )}
             </span>
             {response.verdict && (
-              <span className="font-mono text-[11px] px-2 py-0.5 rounded bg-slate-800 text-sky-300">
+              <span className="font-mono text-[11px] text-[#f2efe9]">
                 {response.verdict} · {response.final_score?.toFixed(1)}
               </span>
             )}
           </div>
 
-          <p className="leading-relaxed text-slate-200">{response.answer}</p>
+          <p className="text-xs sm:text-[13px] leading-relaxed text-[#f2efe9]">
+            {response.answer}
+          </p>
 
-          <div className="flex flex-wrap gap-1.5 pt-1 border-t border-slate-800">
+          <div className="flex flex-wrap gap-2 pt-2 border-t border-[#ebe8e0]/10 text-[10px] font-mono text-[#787770]">
+            <span>SOURCE:</span>
             {response.tool_calls_used.map((tc, i) => (
-              <span
-                key={`${tc.tool_name}-${i}`}
-                className="rounded bg-slate-800/90 border border-slate-700 px-2 py-0.5 text-[10px] font-mono text-slate-300"
-              >
-                {tc.tool_name}: {tc.provenance}
+              <span key={`${tc.tool_name}-${i}`} className="text-[#a8a69e]">
+                {tc.tool_name} ({tc.provenance})
+                {i < response.tool_calls_used.length - 1 ? " ·" : ""}
               </span>
             ))}
           </div>
